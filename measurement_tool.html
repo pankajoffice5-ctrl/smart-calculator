@@ -616,8 +616,7 @@
           <button id="expCsv">Export Excel CSV</button>
           <button id="expPdf">Print / Save PDF Report</button>
           <div style="height:1px;background:var(--border);margin:3px 0;"></div>
-          <button id="expJson">Save Project (.json)</button>
-          <button id="impJson">Open Project (.json)</button>
+
         </div>
       </div>
     </header>
@@ -1754,53 +1753,9 @@
         win.document.close();
       });
 
-      document.getElementById('expJson').addEventListener('click', () => {
-        if (!state.img) return showToast('Nothing to save. Load a drawing first.', 'warn');
-        const payload = {
-          version: 1,
-          imgName: state.imgName,
-          imgDataUrl: state.imgDataUrl,
-          unit: state.unit,
-          locked: state.locked,
-          calibration: state.calibration,
-          measurements: state.measurements,
-          nextNum: state.nextNum
-        };
-        const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `${state.imgName}_project.json`;
-        a.click();
-        showToast('Project saved as JSON.', 'ok');
-      });
 
-      document.getElementById('impJson').addEventListener('click', () => jsonInput.click());
-      jsonInput.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          try {
-            const data = JSON.parse(ev.target.result);
-            if (!data.imgDataUrl) throw new Error('Missing image data');
-            state.unit = data.unit || 'mm';
-            state.locked = !!data.locked;
-            state.calibration = data.calibration || null;
-            state.measurements = data.measurements || [];
-            state.nextNum = data.nextNum || (state.measurements.length + 1);
-            state.history = [];
-            state.future = [];
-            state.draftPoints = [];
-            state.selectedId = null;
-            loadImageFromDataUrl(data.imgDataUrl, data.imgName || 'project', true);
-            updateUndoRedo();
-          } catch (err) {
-            showToast('Invalid project JSON file.', 'error');
-          }
-        };
-        reader.readAsText(file);
-        e.target.value = '';
-      });
+
+
 
       // Init
       resizeCanvas();

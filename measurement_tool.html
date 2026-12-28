@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/jpeg" href="/logo.jpg?v=3">
-<link rel="apple-touch-icon" href="/logo.jpg?v=3">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <link rel="icon" type="image/jpeg" href="/logo.jpg?v=3">
+  <link rel="apple-touch-icon" href="/logo.jpg?v=3">
   <title>PDF Drawing Dimension Measurement Tool</title>
   <style>
     :root {
@@ -26,7 +26,7 @@
       --sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       height: 100%;
@@ -37,6 +37,7 @@
       font-family: var(--sans);
       font-size: 13px;
       user-select: none;
+      overscroll-behavior: none;
     }
 
     /* App Shell */
@@ -45,7 +46,9 @@
       grid-template-rows: 48px 1fr 28px;
       grid-template-columns: 56px 1fr 310px;
       height: 100vh;
+      height: 100dvh;
       width: 100vw;
+      position: relative;
     }
 
     /* Top Toolbar */
@@ -59,7 +62,9 @@
       padding: 0 10px;
       overflow-x: auto;
       white-space: nowrap;
+      scrollbar-width: none;
     }
+    .topbar::-webkit-scrollbar { display: none; }
 
     .brand {
       display: flex;
@@ -71,6 +76,7 @@
       padding-right: 10px;
       margin-right: 4px;
       border-right: 1px solid var(--border);
+      flex-shrink: 0;
     }
 
     .brand svg { width: 20px; height: 20px; color: var(--cyan); flex-shrink: 0; }
@@ -149,6 +155,18 @@
       font-family: var(--mono);
     }
 
+    .mobile-only { display: none; }
+
+    .panel-badge-count {
+      background: var(--cyan);
+      color: #0b191d;
+      font-weight: 700;
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      font-family: var(--mono);
+    }
+
     /* Dropdown */
     .dropdown {
       position: relative;
@@ -156,16 +174,16 @@
       margin-left: auto;
     }
     .dropdown-menu {
-      position: absolute;
-      top: calc(100% + 4px);
-      right: 0;
-      min-width: 190px;
+      position: fixed;
+      top: 52px;
+      right: 10px;
+      min-width: 195px;
       background: var(--bg-panel-alt);
       border: 1px solid var(--border-light);
       border-radius: 6px;
       box-shadow: 0 10px 28px rgba(0,0,0,0.55);
       padding: 4px;
-      z-index: 100;
+      z-index: 300;
       display: none;
       flex-direction: column;
       gap: 2px;
@@ -176,7 +194,8 @@
       justify-content: flex-start;
       border: none;
       background: transparent;
-      padding: 7px 10px;
+      padding: 9px 12px;
+      font-size: 13px;
     }
     .dropdown-menu button:hover {
       background: var(--accent);
@@ -192,6 +211,7 @@
       align-items: center;
       padding: 8px 0;
       gap: 6px;
+      z-index: 20;
     }
 
     .tool-btn {
@@ -215,12 +235,14 @@
       position: relative;
       background: var(--bg-canvas);
       overflow: hidden;
+      touch-action: none;
     }
 
     #cadCanvas {
       display: block;
       width: 100%;
       height: 100%;
+      touch-action: none;
     }
 
     .empty-state {
@@ -239,10 +261,11 @@
     .empty-card {
       border: 2px dashed var(--border-light);
       border-radius: 10px;
-      padding: 36px 42px;
-      background: rgba(30,30,30,0.65);
+      padding: 32px 28px;
+      background: rgba(30,30,30,0.75);
       pointer-events: auto;
       max-width: 440px;
+      width: 100%;
     }
     .empty-card h2 {
       color: #fff;
@@ -281,8 +304,10 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      z-index: 60;
+      z-index: 160;
       pointer-events: none;
+      width: min(92vw, 400px);
+      align-items: center;
     }
     .toast {
       background: #252526;
@@ -294,6 +319,7 @@
       font-size: 12.5px;
       box-shadow: 0 8px 22px rgba(0,0,0,0.5);
       animation: fadeIn 0.2s ease;
+      text-align: center;
     }
     .toast.warn { border-left-color: var(--amber); }
     .toast.error { border-left-color: var(--red); }
@@ -306,19 +332,22 @@
       bottom: 14px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(20, 20, 22, 0.92);
+      background: rgba(20, 20, 22, 0.94);
       border: 1px solid var(--cyan);
       color: #fff;
-      padding: 6px 14px;
+      padding: 6px 12px;
       border-radius: 20px;
       font-size: 12px;
       display: none;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       z-index: 30;
       box-shadow: 0 6px 16px rgba(0,0,0,0.5);
+      max-width: 92%;
+      white-space: nowrap;
     }
     .mode-banner.show { display: inline-flex; }
+    .mode-banner #modeBannerText { overflow: hidden; text-overflow: ellipsis; }
 
     /* Right Panel */
     .rightbar {
@@ -327,7 +356,28 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      z-index: 120;
     }
+
+    .drawer-header {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-panel-alt);
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 110;
+    }
+    .drawer-backdrop.open { display: block; }
 
     .panel-section {
       padding: 12px;
@@ -400,6 +450,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      -webkit-overflow-scrolling: touch;
     }
 
     .m-item {
@@ -453,8 +504,8 @@
       border: 1px solid var(--border);
       border-radius: 4px;
       color: var(--text);
-      font-size: 11.5px;
-      padding: 3px 6px;
+      font-size: 12px;
+      padding: 5px 7px;
       font-family: inherit;
       user-select: text;
     }
@@ -464,7 +515,7 @@
     }
 
     .m-del {
-      padding: 3px 6px;
+      padding: 5px 8px;
       color: var(--text-muted);
       background: transparent;
       border-color: transparent;
@@ -488,7 +539,7 @@
       font-size: 11.5px;
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
       padding: 0 12px;
       overflow: hidden;
       white-space: nowrap;
@@ -508,15 +559,16 @@
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 200;
+      z-index: 250;
+      padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
       background: var(--bg-panel-alt);
       border: 1px solid var(--border-light);
-      border-radius: 8px;
+      border-radius: 10px;
       width: 380px;
-      max-width: 92vw;
+      max-width: 100%;
       padding: 18px;
       box-shadow: 0 18px 40px rgba(0,0,0,0.6);
     }
@@ -529,8 +581,8 @@
       border: 1px solid var(--border-light);
       border-radius: 5px;
       color: #fff;
-      padding: 8px 10px;
-      font-size: 14px;
+      padding: 10px 12px;
+      font-size: 16px;
       font-family: var(--mono);
       user-select: text;
     }
@@ -542,13 +594,77 @@
       margin-top: 14px;
     }
 
-    /* Responsive adjustments */
-    @media (max-width: 920px) {
+    /* Dynamic Mobile & Tablet Layout */
+    @media (max-width: 900px) {
       .app {
-        grid-template-columns: 48px 1fr 250px;
+        grid-template-rows: 52px 1fr 58px 24px;
+        grid-template-columns: 1fr;
       }
-      .brand span { display: none; }
-      .hint-pill { display: none; }
+
+      .brand span, .hint-pill, .desktop-only { display: none; }
+      .brand { border-right: none; padding-right: 2px; margin-right: 0; }
+      .mobile-only { display: inline-flex; }
+
+      .topbar { padding: 0 8px; gap: 5px; }
+      .topbar button { min-height: 36px; padding: 6px 9px; font-size: 12px; }
+      .topbar .divider { height: 20px; margin: 0 1px; }
+
+      /* Bottom floating tool dock */
+      .leftbar {
+        grid-row: 3;
+        grid-column: 1;
+        flex-direction: row;
+        justify-content: space-around;
+        border-right: none;
+        border-top: 1px solid var(--border);
+        padding: 4px 8px;
+        padding-bottom: max(4px, env(safe-area-inset-bottom));
+        gap: 4px;
+      }
+      .tool-btn {
+        width: 44px;
+        height: 44px;
+        border-radius: 8px;
+      }
+
+      .workspace {
+        grid-row: 2;
+        grid-column: 1;
+      }
+
+      .mode-banner {
+        bottom: 10px;
+        font-size: 11.5px;
+      }
+
+      /* Slide-over bottom sheet drawer for Right Panel */
+      .rightbar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 72vh;
+        max-height: 72dvh;
+        border-left: none;
+        border-top: 2px solid var(--cyan);
+        border-radius: 14px 14px 0 0;
+        box-shadow: 0 -10px 30px rgba(0,0,0,0.65);
+        transform: translateY(105%);
+        transition: transform 0.25s ease;
+        z-index: 200;
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      .rightbar.open { transform: translateY(0); }
+      .drawer-header { display: flex; }
+
+      .statusbar {
+        grid-row: 4;
+        grid-column: 1;
+        font-size: 10.5px;
+        gap: 10px;
+        padding: 0 8px;
+      }
+      #stCoords { display: none; }
     }
   </style>
 </head>
@@ -570,7 +686,7 @@
 
       <button id="btnUpload" class="btn-primary" title="Upload PNG/JPG screenshot">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        Upload
+        <span>Upload</span>
       </button>
       <span class="hint-pill" title="Paste any screenshot directly with Ctrl+V">Ctrl+V Paste</span>
 
@@ -588,12 +704,12 @@
 
       <button id="btnCalibrate" title="Click 2 points of a known dimension in mm">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h20"/><path d="M6 8v8"/><path d="M18 8v8"/><circle cx="6" cy="12" r="2"/><circle cx="18" cy="12" r="2"/></svg>
-        Calibrate
+        <span>Calibrate</span>
       </button>
 
       <button id="btnLock" title="Lock image position/size while keeping measurement tools active">
         <svg id="lockIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
-        <span id="lockLabel">Lock Image</span>
+        <span id="lockLabel" class="desktop-only">Lock Image</span>
       </button>
 
       <div class="divider"></div>
@@ -605,23 +721,27 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
       </button>
 
+      <!-- Mobile Drawer Toggle -->
+      <button id="btnMobilePanel" class="mobile-only" title="Open Calibration & Measurements Panel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        <span class="panel-badge-count" id="mobileMCount">0</span>
+      </button>
+
       <!-- Export Dropdown -->
       <div class="dropdown" id="exportDropdown">
         <button id="btnExportMenu" class="btn-primary">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Export / Save ▾
+          <span class="desktop-only">Export / Save ▾</span>
         </button>
         <div class="dropdown-menu">
           <button id="expPng">Export Annotated PNG</button>
           <button id="expCsv">Export Excel CSV</button>
           <button id="expPdf">Print / Save PDF Report</button>
-          <div style="height:1px;background:var(--border);margin:3px 0;"></div>
-
         </div>
       </div>
     </header>
 
-    <!-- Left Toolbar -->
+    <!-- Left Toolbar (becomes bottom dock on mobile) -->
     <aside class="leftbar">
       <button class="tool-btn active" data-tool="select" title="Select / Inspect (V)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/></svg>
@@ -651,10 +771,10 @@
         <div class="empty-card">
           <h2>Load a PDF Drawing Screenshot</h2>
           <p>
-            Upload a PNG/JPG image, drag &amp; drop it here, or press <strong>Ctrl + V</strong> to paste directly from your clipboard.
-            Then click <strong>Calibrate</strong> with one known dimension in mm.
+            Upload a PNG/JPG image, drag &amp; drop it here, or press <strong>Ctrl + V</strong> to paste from your clipboard.
+            Then tap <strong>Calibrate</strong> with one known dimension in mm.
           </p>
-          <button class="btn-primary" id="btnEmptyUpload">Choose Drawing Image</button>
+          <button class="btn-primary" id="btnEmptyUpload" style="padding:10px 18px;font-size:13px;">Choose Drawing Image</button>
         </div>
       </div>
 
@@ -663,12 +783,20 @@
 
       <div class="mode-banner" id="modeBanner">
         <span id="modeBannerText">Click first point...</span>
-        <button id="btnCancelActive" style="padding:2px 8px;font-size:11px;">Cancel (Esc)</button>
+        <button id="btnCancelActive" style="padding:3px 9px;font-size:11px;">Cancel</button>
       </div>
     </main>
 
-    <!-- Right Panel -->
-    <aside class="rightbar">
+    <!-- Mobile Drawer Backdrop -->
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+    <!-- Right Panel (becomes slide-over sheet on mobile) -->
+    <aside class="rightbar" id="rightbar">
+      <div class="drawer-header">
+        <span>Calibration &amp; Measurements</span>
+        <button id="btnCloseDrawer" style="padding:4px 10px;">Close ✕</button>
+      </div>
+
       <div class="panel-section">
         <div class="panel-title">
           Calibration Details
@@ -704,7 +832,7 @@
         Measurements (<span id="mCount">0</span>)
       </div>
       <div class="list-wrap" id="mList">
-        <div class="list-empty">No measurements yet.<br/>Calibrate a known dimension and pick a tool from the left bar.</div>
+        <div class="list-empty">No measurements yet.<br/>Calibrate a known dimension and pick a tool.</div>
       </div>
     </aside>
 
@@ -725,7 +853,7 @@
       <h3>Confirm Calibration</h3>
       <p id="calModalDesc">Selected reference line: 0.00 pixels. Enter the actual known dimension in millimeters (mm).</p>
       <label for="calInputMm">Actual Known Dimension (mm)</label>
-      <input type="number" id="calInputMm" step="any" min="0.0001" placeholder="e.g. 1500" />
+      <input type="number" id="calInputMm" step="any" min="0.0001" inputmode="decimal" placeholder="e.g. 1500" />
       <div class="modal-actions">
         <button id="btnCalCancel">Cancel</button>
         <button id="btnCalConfirm" class="btn-primary">Confirm Calibration</button>
@@ -741,10 +869,11 @@
       const workspace = document.getElementById('workspace');
       const emptyState = document.getElementById('emptyState');
       const imageInput = document.getElementById('imageInput');
-      const jsonInput = document.getElementById('jsonInput');
       const toastWrap = document.getElementById('toastWrap');
       const modeBanner = document.getElementById('modeBanner');
       const modeBannerText = document.getElementById('modeBannerText');
+      const rightbar = document.getElementById('rightbar');
+      const drawerBackdrop = document.getElementById('drawerBackdrop');
 
       // Calibration modal
       const calModal = document.getElementById('calModal');
@@ -759,13 +888,13 @@
         zoom: 1,
         panX: 0,
         panY: 0,
-        tool: 'select', // select | horizontal | vertical | diagonal | angle | pan | calibrate
+        tool: 'select',
         prevTool: 'select',
         locked: false,
         showMeasurements: true,
-        unit: 'mm', // mm | cm | m
-        calibration: null, // { p1:{x,y}, p2:{x,y}, pxDist, mmDist, mmPerPx }
-        measurements: [],  // { id, num, type, points:[{x,y}...], label, valueMm, angleDeg, pxDist }
+        unit: 'mm',
+        calibration: null,
+        measurements: [],
         nextNum: 1,
         selectedId: null,
         draftPoints: [],
@@ -775,7 +904,11 @@
         panStart: { x: 0, y: 0, panX: 0, panY: 0 },
         spaceDown: false,
         history: [],
-        future: []
+        future: [],
+        // Touch & Loupe state
+        activePointers: new Map(),
+        pinchState: null,
+        touchLoupe: null // { sx, sy, ix, iy }
       };
 
       // ---------- Utilities ----------
@@ -847,6 +980,19 @@
         return formatLength(m.valueMm);
       }
 
+      // ---------- Mobile Drawer Controls ----------
+      function openDrawer() {
+        rightbar.classList.add('open');
+        drawerBackdrop.classList.add('open');
+      }
+      function closeDrawer() {
+        rightbar.classList.remove('open');
+        drawerBackdrop.classList.remove('open');
+      }
+      document.getElementById('btnMobilePanel').addEventListener('click', openDrawer);
+      document.getElementById('btnCloseDrawer').addEventListener('click', closeDrawer);
+      drawerBackdrop.addEventListener('click', closeDrawer);
+
       // ---------- Canvas Sizing ----------
       function resizeCanvas() {
         const rect = workspace.getBoundingClientRect();
@@ -902,7 +1048,7 @@
       function fitToScreen() {
         if (!state.img) return;
         const rect = workspace.getBoundingClientRect();
-        const pad = 28;
+        const pad = 20;
         const zX = (rect.width - pad * 2) / state.img.naturalWidth;
         const zY = (rect.height - pad * 2) / state.img.naturalHeight;
         state.zoom = Math.max(0.05, Math.min(zX, zY));
@@ -982,13 +1128,11 @@
           const v = toScreen(m.points[1]);
           const b = toScreen(m.points[2]);
 
-          // Rays
           c.beginPath();
           c.moveTo(v.x, v.y); c.lineTo(a.x, a.y);
           c.moveTo(v.x, v.y); c.lineTo(b.x, b.y);
           c.stroke();
 
-          // Arc
           const ang1 = Math.atan2(a.y - v.y, a.x - v.x);
           const ang2 = Math.atan2(b.y - v.y, b.x - v.x);
           let diff = ang2 - ang1;
@@ -1014,7 +1158,6 @@
 
         if (m.type === 'horizontal') {
           d2 = { x: p2raw.x, y: p1.y };
-          // Extension line for p2
           c.save();
           c.setLineDash([4, 4]);
           c.lineWidth = Math.max(1, lineW * 0.7);
@@ -1038,19 +1181,16 @@
         const ang = Math.atan2(d2.y - d1.y, d2.x - d1.x);
         const len = dist(d1, d2);
 
-        // Main line
         c.beginPath();
         c.moveTo(d1.x, d1.y);
         c.lineTo(d2.x, d2.y);
         c.stroke();
 
-        // Arrows
         if (len > arrowS * 1.2) {
           drawArrowHead(c, d1.x, d1.y, ang + Math.PI, arrowS, color);
           drawArrowHead(c, d2.x, d2.y, ang, arrowS, color);
         }
 
-        // End ticks
         const perp = ang + Math.PI / 2;
         const tick = isExport ? Math.max(10, fontS * 0.6) : 7;
         c.beginPath();
@@ -1060,7 +1200,6 @@
         c.lineTo(d2.x + Math.cos(perp) * tick, d2.y + Math.sin(perp) * tick);
         c.stroke();
 
-        // Label
         const mx = (d1.x + d2.x) / 2;
         const my = (d1.y + d2.y) / 2;
         const offset = fontS * 1.15;
@@ -1102,12 +1241,54 @@
         c.restore();
       }
 
+      function drawTouchLoupe() {
+        if (!state.touchLoupe || !state.img) return;
+        const { sx, sy, ix, iy } = state.touchLoupe;
+        const radius = 52;
+        const zoomFactor = state.zoom * 2.6;
+        const lx = Math.max(radius + 10, Math.min(workspace.clientWidth - radius - 10, sx));
+        const ly = sy - 85 < radius + 10 ? sy + 85 : sy - 85;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(lx, ly, radius, 0, Math.PI * 2);
+        ctx.fillStyle = '#121212';
+        ctx.fill();
+        ctx.clip();
+
+        ctx.drawImage(
+          state.img,
+          lx - ix * zoomFactor,
+          ly - iy * zoomFactor,
+          state.img.naturalWidth * zoomFactor,
+          state.img.naturalHeight * zoomFactor
+        );
+
+        // Crosshair inside loupe
+        ctx.strokeStyle = 'rgba(0, 229, 255, 0.9)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(lx - radius, ly); ctx.lineTo(lx + radius, ly);
+        ctx.moveTo(lx, ly - radius); ctx.lineTo(lx, ly + radius);
+        ctx.stroke();
+
+        ctx.restore();
+
+        // Loupe outer ring
+        ctx.save();
+        ctx.strokeStyle = '#00bcd4';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(lx, ly, radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       // ---------- Main Render ----------
       function render() {
         const rect = workspace.getBoundingClientRect();
         ctx.clearRect(0, 0, rect.width, rect.height);
 
-        // Subtle CAD grid background
         ctx.fillStyle = '#121212';
         ctx.fillRect(0, 0, rect.width, rect.height);
         ctx.strokeStyle = 'rgba(255,255,255,0.035)';
@@ -1120,7 +1301,6 @@
 
         if (!state.img) return;
 
-        // Draw image preserving exact aspect ratio
         ctx.drawImage(
           state.img,
           state.panX,
@@ -1140,7 +1320,6 @@
           });
         }
 
-        // Draft preview while clicking points
         if (state.draftPoints.length > 0 && state.mouseImg) {
           const previewPts = [...state.draftPoints, state.mouseImg];
           ctx.save();
@@ -1183,11 +1362,12 @@
           }
           ctx.restore();
         }
+
+        drawTouchLoupe();
       }
 
       // ---------- UI Updates ----------
       function updateUI() {
-        // Calibration details
         const calBadge = document.getElementById('calBadge');
         if (state.calibration) {
           calBadge.textContent = 'Calibrated';
@@ -1205,7 +1385,6 @@
           document.getElementById('calPxPerMm').textContent = '--';
         }
 
-        // Lock state
         const btnLock = document.getElementById('btnLock');
         const lockLabel = document.getElementById('lockLabel');
         const lockBadge = document.getElementById('lockBadge');
@@ -1221,19 +1400,17 @@
           lockBadge.className = 'badge badge-unlock';
         }
 
-        // Visibility button
         document.getElementById('btnToggleVis').textContent = state.showMeasurements ? 'Hide Lines' : 'Show Lines';
 
-        // Units
         document.querySelectorAll('#unitGroup button').forEach(b => {
           b.classList.toggle('active', b.dataset.unit === state.unit);
         });
 
-        // Measurements List
         const list = document.getElementById('mList');
         document.getElementById('mCount').textContent = state.measurements.length;
+        document.getElementById('mobileMCount').textContent = state.measurements.length;
         if (state.measurements.length === 0) {
-          list.innerHTML = `<div class="list-empty">No measurements yet.<br/>Calibrate a known dimension and pick a tool from the left bar.</div>`;
+          list.innerHTML = `<div class="list-empty">No measurements yet.<br/>Calibrate a known dimension and pick a tool.</div>`;
         } else {
           list.innerHTML = '';
           const typeNames = { horizontal: 'Horiz', vertical: 'Vert', diagonal: 'Diag', angle: 'Angle' };
@@ -1284,13 +1461,8 @@
           ? `Scale: ${state.calibration.mmPerPx.toFixed(4)} mm/px`
           : 'Scale: Uncalibrated';
         const toolLabels = {
-          select: 'Select',
-          horizontal: 'Horizontal',
-          vertical: 'Vertical',
-          diagonal: 'Diagonal',
-          angle: 'Free Angle',
-          pan: 'Pan',
-          calibrate: 'Calibrate'
+          select: 'Select', horizontal: 'Horizontal', vertical: 'Vertical',
+          diagonal: 'Diagonal', angle: 'Free Angle', pan: 'Pan', calibrate: 'Calibrate'
         };
         document.getElementById('stTool').textContent = `Tool: ${toolLabels[state.tool] || state.tool}`;
         document.getElementById('stLock').textContent = state.locked ? 'LOCKED' : 'UNLOCKED';
@@ -1300,19 +1472,19 @@
         if (state.tool === 'calibrate') {
           modeBanner.classList.add('show');
           modeBannerText.textContent = state.draftPoints.length === 0
-            ? 'Calibration Step 1/2: Click start point of known dimension'
-            : 'Calibration Step 2/2: Click end point of known dimension';
+            ? 'Calibrate 1/2: Tap start point'
+            : 'Calibrate 2/2: Tap end point';
         } else if (state.tool === 'angle') {
           modeBanner.classList.add('show');
           const n = state.draftPoints.length;
-          modeBannerText.textContent = n === 0 ? 'Angle (1/3): Click first point'
-            : n === 1 ? 'Angle (2/3): Click vertex corner'
-            : 'Angle (3/3): Click second point';
+          modeBannerText.textContent = n === 0 ? 'Angle 1/3: First point'
+            : n === 1 ? 'Angle 2/3: Vertex corner'
+            : 'Angle 3/3: Second point';
         } else if (['horizontal', 'vertical', 'diagonal'].includes(state.tool)) {
           modeBanner.classList.add('show');
           modeBannerText.textContent = state.draftPoints.length === 0
-            ? `Click starting point for ${state.tool} dimension`
-            : `Click ending point for ${state.tool} dimension`;
+            ? `Tap start point (${state.tool})`
+            : `Tap end point (${state.tool})`;
         } else {
           modeBanner.classList.remove('show');
         }
@@ -1329,6 +1501,7 @@
         if (tool !== 'calibrate') state.prevTool = tool;
         state.tool = tool;
         state.draftPoints = [];
+        state.touchLoupe = null;
 
         document.querySelectorAll('.tool-btn').forEach(b => {
           b.classList.toggle('active', b.dataset.tool === tool);
@@ -1344,29 +1517,7 @@
         render();
       }
 
-      // ---------- Canvas Events ----------
-      canvas.addEventListener('mousedown', (e) => {
-        if (!state.img) return;
-        const rect = canvas.getBoundingClientRect();
-        const sx = e.clientX - rect.left;
-        const sy = e.clientY - rect.top;
-
-        // Panning via middle-mouse, space+drag, or pan tool
-        if (e.button === 1 || state.spaceDown || state.tool === 'pan') {
-          if (state.locked && state.tool !== 'pan') {
-            // Allow gentle navigation only with Pan tool or wheel; warn if trying to move locked image
-          }
-          state.isPanning = true;
-          state.panStart = { x: e.clientX, y: e.clientY, panX: state.panX, panY: state.panY };
-          canvas.style.cursor = 'grabbing';
-          e.preventDefault();
-          return;
-        }
-
-        if (e.button !== 0) return;
-
-        const pt = screenToImage(sx, sy);
-
+      function commitMeasurementPoint(pt) {
         if (state.tool === 'calibrate') {
           state.draftPoints.push(pt);
           if (state.draftPoints.length === 2) {
@@ -1381,7 +1532,7 @@
             calModalDesc.textContent = `Selected reference line: ${px.toFixed(2)} pixels. Enter the actual known dimension in millimeters (mm).`;
             calInputMm.value = '';
             calModal.classList.add('open');
-            setTimeout(() => calInputMm.focus(), 50);
+            setTimeout(() => calInputMm.focus(), 80);
           }
           updateModeBanner();
           render();
@@ -1413,7 +1564,7 @@
 
         if (['horizontal', 'vertical', 'diagonal'].includes(state.tool)) {
           if (!state.calibration) {
-            showToast('Please calibrate first by clicking "Calibrate" in the top bar.', 'warn');
+            showToast('Please calibrate first by tapping "Calibrate".', 'warn');
             return;
           }
           state.draftPoints.push(pt);
@@ -1445,13 +1596,90 @@
           }
           updateModeBanner();
         }
+      }
+
+      // ---------- Unified Pointer Events (Mouse + Touch Pinch/Pan + Loupe) ----------
+      const isMeasureTool = () => ['calibrate', 'horizontal', 'vertical', 'diagonal', 'angle'].includes(state.tool);
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (!state.img) return;
+        canvas.setPointerCapture(e.pointerId);
+        const rect = canvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+
+        state.activePointers.set(e.pointerId, { x: sx, y: sy, clientX: e.clientX, clientY: e.clientY });
+
+        // Two-finger pinch/pan gesture on mobile
+        if (state.activePointers.size === 2) {
+          state.touchLoupe = null;
+          const pts = Array.from(state.activePointers.values());
+          state.pinchState = {
+            dist: Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y),
+            midX: (pts[0].x + pts[1].x) / 2,
+            midY: (pts[0].y + pts[1].y) / 2,
+            zoom: state.zoom,
+            panX: state.panX,
+            panY: state.panY
+          };
+          return;
+        }
+
+        // Mouse middle button, Space+drag, or Pan tool
+        if (e.button === 1 || state.spaceDown || state.tool === 'pan') {
+          state.isPanning = true;
+          state.panStart = { x: e.clientX, y: e.clientY, panX: state.panX, panY: state.panY };
+          canvas.style.cursor = 'grabbing';
+          e.preventDefault();
+          return;
+        }
+
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+        const pt = screenToImage(sx, sy);
+        state.mouseImg = pt;
+
+        // On touch devices with a measurement/calibrate tool, show loupe until finger lifts
+        if (e.pointerType === 'touch' && isMeasureTool()) {
+          state.touchLoupe = { sx, sy, ix: pt.x, iy: pt.y };
+          render();
+          return;
+        }
+
+        // Mouse click commits immediately
+        if (e.pointerType === 'mouse' && isMeasureTool()) {
+          commitMeasurementPoint(pt);
+        }
       });
 
-      window.addEventListener('mousemove', (e) => {
+      canvas.addEventListener('pointermove', (e) => {
         if (!state.img) return;
         const rect = canvas.getBoundingClientRect();
         const sx = e.clientX - rect.left;
         const sy = e.clientY - rect.top;
+
+        if (state.activePointers.has(e.pointerId)) {
+          state.activePointers.set(e.pointerId, { x: sx, y: sy, clientX: e.clientX, clientY: e.clientY });
+        }
+
+        // Pinch-to-zoom + 2-finger pan
+        if (state.activePointers.size === 2 && state.pinchState) {
+          const pts = Array.from(state.activePointers.values());
+          const newDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          const newMidX = (pts[0].x + pts[1].x) / 2;
+          const newMidY = (pts[0].y + pts[1].y) / 2;
+          const scale = newDist / Math.max(10, state.pinchState.dist);
+          const newZoom = Math.max(0.05, Math.min(20, state.pinchState.zoom * scale));
+
+          const imgMidX = (state.pinchState.midX - state.pinchState.panX) / state.pinchState.zoom;
+          const imgMidY = (state.pinchState.midY - state.pinchState.panY) / state.pinchState.zoom;
+          state.zoom = newZoom;
+          state.panX = newMidX - imgMidX * newZoom;
+          state.panY = newMidY - imgMidY * newZoom;
+          updateStatusBar();
+          render();
+          return;
+        }
 
         if (state.isPanning) {
           state.panX = state.panStart.panX + (e.clientX - state.panStart.x);
@@ -1460,20 +1688,42 @@
           return;
         }
 
+        const pt = screenToImage(sx, sy);
+        state.mouseImg = pt;
+
+        if (e.pointerType === 'touch' && state.touchLoupe) {
+          state.touchLoupe = { sx, sy, ix: pt.x, iy: pt.y };
+          render();
+          return;
+        }
+
         if (sx >= 0 && sy >= 0 && sx <= rect.width && sy <= rect.height) {
-          state.mouseImg = screenToImage(sx, sy);
           updateStatusBar();
           if (state.draftPoints.length > 0) render();
         }
       });
 
-      window.addEventListener('mouseup', () => {
+      function endPointer(e) {
+        const wasLoupe = e.pointerType === 'touch' && state.touchLoupe && state.activePointers.size === 1;
+        const loupePt = wasLoupe ? { x: state.touchLoupe.ix, y: state.touchLoupe.iy } : null;
+
+        state.activePointers.delete(e.pointerId);
+        if (state.activePointers.size < 2) state.pinchState = null;
+
+        if (wasLoupe) {
+          state.touchLoupe = null;
+          commitMeasurementPoint(loupePt);
+          render();
+        }
+
         if (state.isPanning) {
           state.isPanning = false;
           canvas.style.cursor = state.tool === 'pan' ? 'grab'
-            : ['calibrate', 'horizontal', 'vertical', 'diagonal', 'angle'].includes(state.tool) ? 'crosshair' : 'default';
+            : isMeasureTool() ? 'crosshair' : 'default';
         }
-      });
+      }
+      canvas.addEventListener('pointerup', endPointer);
+      canvas.addEventListener('pointercancel', endPointer);
 
       canvas.addEventListener('wheel', (e) => {
         if (!state.img) return;
@@ -1518,6 +1768,7 @@
         }
         if (e.key === 'Escape') {
           state.draftPoints = [];
+          closeDrawer();
           if (state.tool === 'calibrate') setTool(state.prevTool);
           else { updateModeBanner(); render(); }
         }
@@ -1533,7 +1784,7 @@
         if (e.code === 'Space') {
           state.spaceDown = false;
           canvas.style.cursor = state.tool === 'pan' ? 'grab'
-            : ['calibrate', 'horizontal', 'vertical', 'diagonal', 'angle'].includes(state.tool) ? 'crosshair' : 'default';
+            : isMeasureTool() ? 'crosshair' : 'default';
         }
       });
 
@@ -1616,7 +1867,6 @@
           mmDist: val,
           mmPerPx
         };
-        // Recalculate existing linear measurements if any
         state.measurements.forEach(m => {
           if (m.type !== 'angle') m.valueMm = m.pxDist * mmPerPx;
         });
@@ -1753,10 +2003,6 @@
         win.document.close();
       });
 
-
-
-
-
       // Init
       resizeCanvas();
       updateUI();
@@ -1771,21 +2017,10 @@
 
     // Disable F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U, etc.
     document.addEventListener("keydown", function(e) {
-        // F12 key
-        if (e.key === "F12") {
-            e.preventDefault();
-        }
-        
-        // Ctrl+Shift+I or Ctrl+Shift+J or Ctrl+Shift+C (Chrome/Edge/Firefox DevTools)
-        if (e.ctrlKey && e.shiftKey && (e.key === "I" || e.key === "i" || e.key === "J" || e.key === "j" || e.key === "C" || e.key === "c")) {
-            e.preventDefault();
-        }
-        
-        // Ctrl+U (View Source)
-        if (e.ctrlKey && (e.key === "U" || e.key === "u")) {
-            e.preventDefault();
-        }
+      if (e.key === "F12") e.preventDefault();
+      if (e.ctrlKey && e.shiftKey && ["I","i","J","j","C","c"].includes(e.key)) e.preventDefault();
+      if (e.ctrlKey && (e.key === "U" || e.key === "u")) e.preventDefault();
     });
-</script>
+  </script>
 </body>
 </html>
